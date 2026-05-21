@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+
+  </head>
+
+  <body>
+    <h2>Reconocimiento imágenes</h2>
+
+    <div class="select-wrapper">
+      <select id="imageSelector">
+        <option value="./images/perro.jpg">Perro</option>
+        <option value="./images/lobo.jpg">Lobo</option>
+        <option value="./images/leon.jpg">León</option>
+        <option value="./images/gato.jpg">Gato</option>
+        <option value="./images/zorro.jpg">Zorro</option>
+      </select>
+    </div>
+
+    <div></div>
+
+    <script>
+      let classifier;
+      let img;
+      let label = "";
+      let confidence = "";
+
+      function preload() {
+        classifier = ml5.imageClassifier("MobileNet");
+        img = loadImage("./images/perro.jpg"); 
+      }
+
+      function setup() {
+        createCanvas(400, 400);
+        classifyImage();
+      }
+
+      async function classifyImage() {
+        const results = await classifier.classify(img);
+        label = results[0].label;
+        confidence = (results[0].confidence * 100).toFixed(2);
+      }
+
+      function draw() {
+        background(0);
+
+        if (img) {
+          image(img, 0, 0, width, height);
+        }
+
+        fill(255);
+        noStroke();
+        textSize(16);
+
+        text("Descripción: " + label, 10, 20);
+        text("Confianza: " + confidence + "%", 10, 40);
+      }
+
+      document.getElementById("imageSelector").addEventListener("change", (e) => {
+        img = loadImage(e.target.value, () => {
+          classifyImage();
+        });
+      });
+    </script>
+  </body>
+</html>
